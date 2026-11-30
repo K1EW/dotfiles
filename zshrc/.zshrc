@@ -93,7 +93,7 @@ rm() {
     fi
 }
 
-empty-trash() {
+trash-empty() {
     local trash_dir="${XDG_DATA_HOME:-$HOME/.local/share}/Trash/files"
     [[ -d "$trash_dir" ]] || return 0
     command /usr/bin/rm -rf -- \
