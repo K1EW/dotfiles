@@ -1,0 +1,3 @@
+# Editor / manual backup files (e.g. hyprland.lua.bak-20261202-151330)
+*.bak
+*.bak-*
