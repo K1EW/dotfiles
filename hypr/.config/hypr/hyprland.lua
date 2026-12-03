@@ -109,7 +109,17 @@ hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("rofi -show drun"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("killall waybar && waybar"))
 hl.bind("Print", hl.dsp.exec_cmd("hyprcap shot -s region -c"))
-hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.close())
+-- Close the focused window. LINE's image viewer (Wine/XWayland) ignores
+-- Hyprland's graceful close request, so force-kill that one window class;
+-- every other window closes gracefully.
+hl.bind(mainMod .. " + SHIFT + Q", function()
+    local w = hl.get_active_window()
+    if w and w.class == "linemediaplayer.exe" then
+        hl.dispatch(hl.dsp.window.kill())
+    else
+        hl.dispatch(hl.dsp.window.close())
+    end
+end)
 hl.bind(mainMod .. " + BACKSPACE", hl.dsp.exec_cmd("hyprlock"))
 
 -- Workspaces
@@ -128,7 +138,17 @@ hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "u" }))
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "r" }))
 
 -- Window Management
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float())
+-- Toggle floating. LINE's main window becomes huge (fills the screen) when
+-- floated, so give it a sensible default floating size and center it.
+hl.bind(mainMod .. " + SHIFT + F", function()
+    local w = hl.get_active_window()
+    local was_floating = w and w.floating
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    if w and w.class == "line.exe" and not was_floating then
+        hl.dispatch(hl.dsp.window.resize({ x = 900, y = 700, window = w }))
+        hl.dispatch(hl.dsp.window.center({ window = w }))
+    end
+end)
 hl.bind(mainMod .. " + T", hl.dsp.group.toggle())
 hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "l", group_aware = true}))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ direction = "r", group_aware = true}))
