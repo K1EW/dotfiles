@@ -26,6 +26,9 @@ hl.env("GLFW_IM_MODULE", "ibus")
 -------------------------------
 hl.on("hyprland.start", function()
     hl.exec_cmd("nm-applet --indicator")
+    -- Bridge Wine's XEmbed tray icons (e.g. LINE) to StatusNotifierItem,
+    -- which is the protocol Waybar's tray module understands.
+    hl.exec_cmd("xembedsniproxy")
     hl.exec_cmd("waybar")
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("dunst")
@@ -155,3 +158,14 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { rep
 
 -- Switches
 hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("pidof hyprlock && systemctl suspend"), { locked = true })
+
+-- xembedsniproxy keeps its own XEmbed host window around; the actual icon is
+-- republished to Waybar as a StatusNotifierItem. Hide the helper window.
+-- (Since KDE 6.7 its window class is set to "xembedsniproxy".)
+hl.window_rule({
+    name = "xembedsniproxy-helper",
+    match = { class = "xembedsniproxy" },
+    opacity = "0 override 0 override",
+    no_focus = true,
+    no_blur = true,
+})
