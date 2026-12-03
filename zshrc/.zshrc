@@ -117,7 +117,11 @@ trash-list() {
     command ls -lahA -- "$trash_dir"
 }
 
-export GTK_IM_MODULE=fcitx
+# fcitx5 on Wayland (see https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland):
+# leave GTK_IM_MODULE unset so native Wayland GTK apps use text-input-v3;
+# GTK X11/XWayland apps are configured via gtk-im-module in
+# ~/.config/gtk-{3,4}.0/settings.ini and ~/.gtkrc-2.0.
+# export GTK_IM_MODULE=fcitx
 export QT_IM_MODULE=fcitx
 export XMODIFIERS=@im=fcitx
 

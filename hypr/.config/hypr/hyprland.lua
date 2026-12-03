@@ -2,6 +2,26 @@ local mainMod = "SUPER"
 local terminal = "kitty"
 
 -------------------------------
+---- INPUT METHOD (fcitx5) ----
+-------------------------------
+-- Set IM env vars at the compositor level so apps launched by Hyprland
+-- (exec-once, rofi, keybinds) get them, not just terminal-launched apps.
+-- Following https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland
+--   XMODIFIERS      : X11/XWayland apps (XIM)
+--   QT_IM_MODULE    : Qt5 needs fcitx; Hyprland has no text-input-v2
+--   QT_IM_MODULES   : Qt >= 6.7 fallback order, prefers text-input-v3
+--   SDL_IM_MODULE   : SDL2 apps that stay on XWayland
+--   GLFW_IM_MODULE  : GLFW only speaks the ibus protocol
+-- Deliberately NOT set: GTK_IM_MODULE. Native Wayland GTK uses
+-- text-input-v3; GTK X11/XWayland apps get gtk-im-module=fcitx from
+-- ~/.config/gtk-{3,4}.0/settings.ini and ~/.gtkrc-2.0 instead.
+hl.env("XMODIFIERS", "@im=fcitx")
+hl.env("QT_IM_MODULE", "fcitx")
+hl.env("QT_IM_MODULES", "wayland;fcitx;ibus")
+hl.env("SDL_IM_MODULE", "fcitx")
+hl.env("GLFW_IM_MODULE", "ibus")
+
+-------------------------------
 ---- AUTOSTART ----
 -------------------------------
 hl.on("hyprland.start", function()
@@ -10,8 +30,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("dunst")
     hl.exec_cmd("fcitx5")
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
-    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XMODIFIERS QT_IM_MODULE QT_IM_MODULES SDL_IM_MODULE GLFW_IM_MODULE")
+    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XMODIFIERS QT_IM_MODULE QT_IM_MODULES SDL_IM_MODULE GLFW_IM_MODULE")
 end)
 
 -------------------------------
