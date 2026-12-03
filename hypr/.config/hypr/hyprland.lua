@@ -179,6 +179,43 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { rep
 -- Switches
 hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("pidof hyprlock && systemctl suspend"), { locked = true })
 
+-------------------------------
+---- LINE (Windows app via Wine) ----
+-------------------------------
+-- LINE opens extra empty-title helper windows around the main window (its own
+-- shadow/frame). They render as a blurred border on Wayland, so make them
+-- fully transparent, floating, and unfocusable. The main window tiles by
+-- default (float = false); keep it opaque + RGBX so its edges aren't blurred.
+hl.window_rule({
+    name = "line-main",
+    match = { class = "line\\.exe", title = "LINE" },
+    float = false,
+    force_rgbx = true,
+    opaque = true,
+    render_unfocused = true,
+    no_blur = true,
+})
+
+hl.window_rule({
+    name = "line-helper-windows",
+    match = { class = "line\\.exe", title = "^$" },
+    float = true,
+    opacity = "0 override 0 override",
+    no_focus = true,
+    no_blur = true,
+})
+
+-- Wine's explorer.exe draws LINE's system-tray icon as a stray little window
+-- (there is no Windows taskbar). Hide it so it does not float on screen.
+hl.window_rule({
+    name = "line-wine-explorer-window",
+    match = { class = "explorer\\.exe" },
+    opacity = "0 override 0 override",
+    move = { 20000, 20000 },
+    no_focus = true,
+    no_blur = true,
+})
+
 -- xembedsniproxy keeps its own XEmbed host window around; the actual icon is
 -- republished to Waybar as a StatusNotifierItem. Hide the helper window.
 -- (Since KDE 6.7 its window class is set to "xembedsniproxy".)
@@ -186,6 +223,28 @@ hl.window_rule({
     name = "xembedsniproxy-helper",
     match = { class = "xembedsniproxy" },
     opacity = "0 override 0 override",
+    no_focus = true,
+    no_blur = true,
+})
+
+-- LINE's image/media viewer is a separate LineMediaPlayer.exe process. Its main
+-- window should float; it also spawns thin empty-title "shadow" helper windows
+-- around the edges that render as a blurred border, so hide those.
+hl.window_rule({
+    name = "line-media-viewer",
+    match = { class = "linemediaplayer\\.exe", title = ".+" },
+    float = true,
+    force_rgbx = true,
+    opaque = true,
+    render_unfocused = true,
+    no_blur = true,
+})
+
+hl.window_rule({
+    name = "line-media-viewer-helper",
+    match = { class = "linemediaplayer\\.exe", title = "^$" },
+    opacity = "0 override 0 override",
+    move = { 20000, 20000 },
     no_focus = true,
     no_blur = true,
 })
